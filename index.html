@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🩺 Disease Predictor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f9;
+            margin: 0;
+            padding: 20px;
+        }
+        h1 {
+            text-align: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            font-size: 16px;
+            font-weight: bold;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            width: 100%;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        #result {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f1f1f1;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        .disease-result {
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🩺 Disease Predictor</h1>
+        <div class="form-group">
+            <label for="symptoms">Enter your symptoms:</label>
+            <input type="text" id="symptoms" placeholder="e.g., fever, cough, headache">
+        </div>
+        <button onclick="getPrediction()">Get Disease Prediction</button>
+
+        <div id="result" style="display: none;">
+            <h2>Top 3 Disease Predictions:</h2>
+            <div id="disease-1" class="disease-result"></div>
+            <div id="disease-2" class="disease-result"></div>
+            <div id="disease-3" class="disease-result"></div>
+        </div>
+    </div>
+
+    <script>
+        async function getPrediction() {
+            const symptoms = document.getElementById('symptoms').value;
+            const resultDiv = document.getElementById('result');
+            const disease1 = document.getElementById('disease-1');
+            const disease2 = document.getElementById('disease-2');
+            const disease3 = document.getElementById('disease-3');
+
+            if (!symptoms.trim()) {
+                alert("Please enter some symptoms.");
+                return;
+            }
+
+            try {
+                // Send POST request to FastAPI backend
+                const response = await fetch('http://127.0.0.1:8000/predict/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ symptoms: symptoms })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Error fetching the prediction');
+                }
+
+                const data = await response.json();
+
+                // Display results
+                resultDiv.style.display = 'block';
+                disease1.innerHTML = `${data.top_3_diseases[0].disease} - Confidence: ${data.top_3_diseases[0].confidence}`;
+                disease2.innerHTML = `${data.top_3_diseases[1].disease} - Confidence: ${data.top_3_diseases[1].confidence}`;
+                disease3.innerHTML = `${data.top_3_diseases[2].disease} - Confidence: ${data.top_3_diseases[2].confidence}`;
+
+            } catch (error) {
+                alert('Error: ' + error.message);
+            }
+        }
+    </script>
+
+</body>
+</html>
